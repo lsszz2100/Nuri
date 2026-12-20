@@ -31,6 +31,12 @@
     icon.append(svg(CLOCK_ICON));
     const text = el('span', 'h-text');
     text.append(el('span', 's-goal', s.goal), el('span', 's-when', when));
+    const play = el('button', 'h-act', '▶');
+    play.title = t('지금 실행');
+    play.onclick = (e) => {
+      e.stopPropagation();
+      api.runScheduleNow(s.id).catch((e) => ANB.chat.show({ t: 'note', text: errText(e) }));
+    };
     const del = el('button', 'h-act');
     del.append(svg(DEL_ICON));
     del.title = t('예약 삭제');
@@ -38,7 +44,7 @@
       e.stopPropagation();
       api.removeSchedule(s.id);
     };
-    li.append(icon, text, del);
+    li.append(icon, text, play, del);
     li.onclick = () => open(s);
     return li;
   }

@@ -192,3 +192,44 @@ test('the schedule file is encrypted, and an unreadable one is kept', () => {
   assert.ok(fs.existsSync(`${file}.unreadable`));
   assert.ok(fs.statSync(file).size > 0);
 });
+
+function manualSchedule(ctx, enabled = true) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nuri-run-'));
+  ctx.after(() => fs.rmSync(dir, { recursive: true }));
+  const file = path.join(dir, 's.json');
+  const now = at(2026, 10, 27, 8);
+  const runs = [];
+  const sch = new Schedules({ file, now: () => now, isBusy: () => false, run: (s) => runs.push(s.id) });
+  const saved = sch.save({ goal: 'weather', time: '09:00', enabled });
+  return { sch, saved, runs, file, now };
+}
+
+for (const enabled of [true, false]) {
+  test(`runNow immediately persists a run without changing timing (enabled=${enabled})`, (ctx) => {
+    const { sch, saved, runs, file, now } = manualSchedule(ctx, enabled);
+    const expected = { ...saved, lastRun: now, lastResult: 'running' };
+    assert.deepStrictEqual(sch.runNow(saved.id), expected);
+    const { label, ...stored } = expected;
+    assert.deepStrictEqual(JSON.parse(fs.readFileSync(file, 'utf8')), [stored]);
+    assert.throws(() => sch.runNow(saved.id), /실행 중/);
+    assert.deepStrictEqual(runs, [saved.id]);
+  });
+}
+
+test('runNow rejects busy and missing schedules without changes', (ctx) => {
+  const { sch, saved, runs } = manualSchedule(ctx);
+  assert.throws(() => sch.runNow('missing'), /찾을 수/);
+  sch.isBusy = () => true;
+  assert.throws(() => sch.runNow(saved.id), /실행 중/);
+  assert.deepStrictEqual(sch.list(), [saved]);
+  assert.deepStrictEqual(runs, []);
+});
+
+test('finished keeps the manual answer for the next run', (ctx) => {
+  const { sch, saved } = manualSchedule(ctx);
+  sch.runNow(saved.id);
+  sch.finished(saved.id, 'done', { answer: 'sunny' });
+  const [result] = sch.list();
+  assert.strictEqual(result.lastResult, 'done');
+  assert.strictEqual(result.previous.answer, 'sunny');
+});

@@ -37,7 +37,7 @@ Tell it what you need. Nuri opens the pages, clicks, types, fills in forms, runs
 | **Computer use** | Operates Windows programs (Excel, Notepad, file dialogs and more) in the background without taking over your mouse, or directly on screen when an app needs it. |
 | **Autopilot** | Breaks a long goal into a plan, then runs the steps across the browser, the PC and document writing (Word / Hangul / PDF). |
 | **Assistant mode** | Uses the skills, plugins and MCP connectors you installed for each AI platform. |
-| **Schedules** | Run a task once, daily, on weekdays, weekly, monthly or every N minutes. Repeating tasks see the previous results, so "only new posts" works. Starts with Windows and runs from the tray. |
+| **Schedules** | Run a task once, daily, on weekdays, weekly, monthly or every N minutes. Use **Run now** anytime. Repeating tasks see the previous results, so "only new posts" works. Starts with Windows and runs from the tray. |
 | **Google sign-in** | Sign in through a small Chromium window; your session is brought into the app. |
 | **English and Korean** | The whole app, its notifications and the AI's replies follow the language you choose (Settings > Appearance). |
 

@@ -116,3 +116,16 @@ describe('Redaction Engine', () => {
     assert.strictEqual(output.meta.token, '[REDACTED_SENSITIVE_FIELD]');
   });
 });
+
+it('rejects a different L3 tool without consuming the submit token', () => {
+  const policy = new PolicyEngine();
+  const submit = { taskId: 'task', origin: 'https://shop.example.com', tool: 'browser.submit' };
+  const { approvalRequest } = policy.evaluate(submit);
+  const { token } = policy.resolveApproval(approvalRequest.approvalId, true);
+  const denied = policy.evaluate({
+    ...submit, approvalToken: token, tool: 'browser.click', args: { elementText: '결제' }
+  });
+  assert.strictEqual(denied.allowed, false);
+  assert.strictEqual(denied.reason, 'Approval token tool binding mismatch.');
+  assert.strictEqual(policy.evaluate({ ...submit, approvalToken: token }).allowed, true);
+});

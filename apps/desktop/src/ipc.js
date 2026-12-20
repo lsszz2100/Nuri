@@ -129,6 +129,7 @@ function registerIpc({ tabs, agent, server, ensureServer, settings, schedules, g
   // 예약 작업
   ipc.handle('schedules:list', () => schedules.list());
   ipc.handle('schedules:save', (_e, item) => schedules.save(item && typeof item === 'object' ? item : {}));
+  ipc.handle('schedules:runNow', (_e, id) => schedules.runNow(str(id, 64)));
   ipc.handle('schedules:remove', (_e, id) => schedules.remove(str(id, 64)));
   ipc.on('agent:answer', (_e, value) => agent.answer(typeof value === 'boolean' ? value : str(value, 4000)));
 

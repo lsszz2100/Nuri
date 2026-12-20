@@ -63,3 +63,27 @@ test('tabs opened while the window is shown are left alone', () => {
   m.fixViewport(b);
   assert.deepStrictEqual([a.calls, b.calls], [[], []]);
 });
+
+test('setBounds defaults missing and invalid coordinates and sizes to zero', () => {
+  const { m } = setup();
+  m.setBounds({ width: 800 });
+  assert.deepStrictEqual(m.bounds, { x: 0, y: 0, width: 800, height: 0 });
+  for (const bounds of [{ x: NaN, y: undefined, width: 'abc', height: -5 }, { x: Infinity }, undefined]) {
+    m.setBounds(bounds);
+    assert.deepStrictEqual(m.bounds, { x: 0, y: 0, width: 0, height: 0 });
+  }
+});
+
+test('go reports load failures and ignores aborted navigation', async () => {
+  const { m } = setup();
+  const url = 'https://example.com/';
+  const failures = [];
+  m.activeId = 1;
+  m.on('load-failed', (info) => failures.push(info));
+  for (const code of ['ERR_ABORTED', 'ERR_FAILED']) {
+    m.activeWebContents = () => ({ loadURL: () => Promise.reject(Object.assign(new Error(code), { code })) });
+    m.go(url);
+    await Promise.resolve();
+  }
+  assert.deepStrictEqual(failures, [{ tabId: 1, url, error: 'ERR_FAILED' }]);
+});

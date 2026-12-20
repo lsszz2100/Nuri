@@ -149,6 +149,15 @@ export class PolicyEngine {
           };
         }
 
+        if (tokenMeta.tool !== context.tool) {
+          return {
+            allowed: false,
+            level: 'L3',
+            requiresUserApproval: true,
+            reason: 'Approval token tool binding mismatch.'
+          };
+        }
+
         // Token valid! Mark as consumed (one-time use)
         tokenMeta.consumed = true;
         return {

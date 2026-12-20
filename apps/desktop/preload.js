@@ -68,6 +68,7 @@ contextBridge.exposeInMainWorld('anb', {
   // 예약 작업: { id?, goal, mode, provider, quality, repeat: once|daily|weekdays|weekly, time 'HH:MM', day?, date?, enabled }
   listSchedules: () => ipcRenderer.invoke('schedules:list'),
   saveSchedule: (item) => ipcRenderer.invoke('schedules:save', item),
+  runScheduleNow: (id) => ipcRenderer.invoke('schedules:runNow', id),
   removeSchedule: (id) => ipcRenderer.invoke('schedules:remove', id),
   onSchedules: listen('schedules:changed'),
   onScheduleRun: listen('schedule:run'),

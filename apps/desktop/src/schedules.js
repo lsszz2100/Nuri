@@ -207,6 +207,16 @@ class Schedules extends EventEmitter {
     return { ...item, label: describe(item) };
   }
 
+  runNow(id) {
+    const s = this.items.find((x) => x.id === id);
+    if (!s) throw new Error(t('예약을 찾을 수 없습니다'));
+    if (this.isBusy() || s.lastResult === 'running') {
+      throw new Error(t('다른 작업이 실행 중입니다. 끝난 뒤에 다시 실행해 주세요.'));
+    }
+    this.startRun(s, this.now());
+    return { ...s, label: describe(s) };
+  }
+
   remove(id) {
     this.items = this.items.filter((s) => s.id !== id);
     this.changed();
@@ -268,9 +278,13 @@ class Schedules extends EventEmitter {
     }
     if (this.isBusy()) return; // another task is running: try again on the next tick
     this.log('schedule run', s.id, describe(s));
-    s.lastRun = t;
-    s.lastResult = 'running';
     this.advance(s, t);
+    this.startRun(s, t);
+  }
+
+  startRun(s, now) {
+    s.lastRun = now;
+    s.lastResult = 'running';
     this.changed();
     try {
       this.run(s);

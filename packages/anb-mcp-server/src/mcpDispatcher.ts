@@ -32,13 +32,23 @@ export class McpDispatcher {
 
   async dispatch(req: ToolCallRequest): Promise<ToolCallResponse> {
     const activeTab = this.tabManager.getActiveTab();
-    const origin = req.expectedPageOrigin || (activeTab ? this.extractOrigin(activeTab.url) : 'https://unknown.local');
+    const targetTab = req.args?.tabId
+      ? this.tabManager.listTabs().find(tab => tab.tabId === req.args?.tabId)
+      : activeTab;
+    const actualOrigin = this.extractOrigin(targetTab?.url) ?? 'https://unknown.local';
+    if (req.expectedPageOrigin !== undefined && this.extractOrigin(req.expectedPageOrigin) !== actualOrigin) {
+      return {
+        requestId: req.requestId,
+        success: false,
+        error: `Page origin mismatch: expected ${req.expectedPageOrigin}, got ${actualOrigin}`
+      };
+    }
 
     // 1. Evaluate security policy
     const policyContext: ActionContext = {
       taskId: req.taskId,
       tool: req.tool,
-      origin,
+      origin: actualOrigin,
       args: req.args,
       approvalToken: req.approvalToken
     };
@@ -140,7 +150,8 @@ export class McpDispatcher {
       }
 
       case 'browser.scroll': {
-        return { scrolled: true, delta: args.delta || 500 };
+        const delta = args.delta ?? 500;
+        return { scrolled: true, delta: Number.isFinite(delta) ? delta : 500 };
       }
 
       case 'browser.extract': {
@@ -160,12 +171,13 @@ export class McpDispatcher {
     }
   }
 
-  private extractOrigin(urlStr: string): string {
+  private extractOrigin(urlStr?: string): string | undefined {
+    if (!urlStr) return undefined;
     try {
       const u = new URL(urlStr);
       return u.origin;
     } catch {
-      return 'https://unknown.local';
+      return undefined;
     }
   }
 }

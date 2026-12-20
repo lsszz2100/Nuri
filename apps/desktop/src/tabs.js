@@ -129,11 +129,12 @@ class TabManager extends EventEmitter {
   }
 
   setBounds(b) {
+    const round = (value) => Number.isFinite(value) ? Math.round(value) : 0;
     this.bounds = {
-      x: Math.round(b.x),
-      y: Math.round(b.y),
-      width: Math.max(0, Math.round(b.width)),
-      height: Math.max(0, Math.round(b.height)),
+      x: round(b?.x),
+      y: round(b?.y),
+      width: Math.max(0, round(b?.width)),
+      height: Math.max(0, round(b?.height)),
     };
     this.layout();
   }
@@ -272,7 +273,11 @@ class TabManager extends EventEmitter {
     const target = normalizeInput(input, this.settings);
     if (GOOGLE_SIGNIN.test(target) && this.activeId) return this.loginNeeded(this.activeId, target);
     if (this.active()?.mirror) return this.create(target, true);
-    this.activeWebContents()?.loadURL(target).catch(() => {});
+    const tabId = this.activeId;
+    this.activeWebContents()?.loadURL(target).catch((err) => {
+      if (err?.code === 'ERR_ABORTED' || err?.errno === -3) return;
+      this.emit('load-failed', { tabId, url: target, error: err?.message || String(err) });
+    });
   }
 
   /** A tab wanted Google's sign-in: tell the app once per burst (Google chains several URLs). */

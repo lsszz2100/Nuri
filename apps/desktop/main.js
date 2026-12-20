@@ -228,6 +228,10 @@ async function start() {
     });
     engineInfo = { type: 'builtin', name: t('내장 브라우저'), bundled: fs.existsSync(BUNDLED_BROWSER) };
   }
+  tabs.on('load-failed', (info) => {
+    log('load-failed', `${info.url}: ${info.error}`);
+    send('agent:event', { kind: 'note', text: t('페이지를 열지 못했습니다: {error}', { error: String(info.error || '').slice(0, 200) }) });
+  });
   tabs.on('change', (state) => send('tabs:state', state));
 
   const desktop = {
