@@ -133,10 +133,10 @@
   }
 
   /** Render and also store in the running task's transcript. */
-  function show(item) {
+  function show(item, persist = true) {
     renderItem(item);
     while (messages.children.length > MAX_ON_SCREEN) messages.firstElementChild.remove();
-    if (state.currentTask) store.appendLog(state.currentTask, item);
+    if (persist && state.currentTask) store.appendLog(state.currentTask, item);
   }
 
   function clear() {
@@ -341,7 +341,23 @@
     head.append(el('span', null, `${when} · ${MODEL_NAMES[h.provider] || ''} · ${MODE_NAMES[h.mode] || t('브라우저 자동화')}${sched}`));
     const rerun = el('button', 'link-btn', t('다시 실행'));
     rerun.onclick = () => ANB.composer.prefill(h);
-    head.append(rerun);
+    const exportButton = el('button', 'link-btn', t('Markdown 내보내기'));
+    const active = () => state.replay && !state.running && head.isConnected;
+    exportButton.onclick = async () => {
+      if (!active()) return;
+      exportButton.disabled = true;
+      let text;
+      try {
+        const r = await api.exportTask(h);
+        text = r?.path ? t('작업 기록을 저장했습니다: {path}', { path: r.path }) : r?.error;
+      } catch (e) {
+        text = String(e?.message || e);
+      } finally {
+        exportButton.disabled = false;
+      }
+      if (text && active()) show({ t: 'note', text }, false);
+    };
+    head.append(rerun, exportButton);
     messages.append(head);
     const log = h.log?.length ? h.log : [{ t: 'user', text: h.goal }, { t: 'note', text: t('이 작업은 대화 기록이 저장되기 전에 실행되었습니다') }];
     log.forEach(renderItem);

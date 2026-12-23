@@ -7,7 +7,7 @@
 **A desktop AI browser that does the work for you.**<br />
 Tell it what you need. Nuri opens the pages, clicks, types, fills in forms, runs your Windows apps and writes the documents, step by step, in front of you.
 
-**English** · [한국어](README.ko.md)
+**English** · [한국어](README.ko.md) · [中文](README.zh.md) · [日本語](README.ja.md)
 
 **🪟 Windows edition** — Nuri 1.0 runs on **Windows 10 and 11 (64-bit)** only. macOS and Linux are not supported yet.
 
@@ -38,6 +38,7 @@ Tell it what you need. Nuri opens the pages, clicks, types, fills in forms, runs
 | **Autopilot** | Breaks a long goal into a plan, then runs the steps across the browser, the PC and document writing (Word / Hangul / PDF). |
 | **Assistant mode** | Uses the skills, plugins and MCP connectors you installed for each AI platform. |
 | **Schedules** | Run a task once, daily, on weekdays, weekly, monthly or every N minutes. Use **Run now** anytime. Repeating tasks see the previous results, so "only new posts" works. Starts with Windows and runs from the tray. |
+| **Task history** | Full conversations are saved on your PC. Reopen a task to review it step by step or choose **Export Markdown** to save it as a `.md` file. |
 | **Google sign-in** | Sign in through a small Chromium window; your session is brought into the app. |
 | **English and Korean** | The whole app, its notifications and the AI's replies follow the language you choose (Settings > Appearance). |
 

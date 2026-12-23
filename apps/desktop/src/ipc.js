@@ -1,5 +1,7 @@
 // IPC between the UI renderer (ui/) and the main process. Inputs are validated because the
 // renderer is the only trusted caller, but defensive checks keep mistakes from reaching the agent.
+const fs = require('node:fs');
+const { taskMarkdown, taskFileName } = require('./task-markdown');
 const path = require('node:path');
 const { app, ipcMain, shell, dialog } = require('electron');
 const { WORKSPACE_DIR, LOG_DIR, PROFILE } = require('./config');
@@ -62,6 +64,26 @@ function registerIpc({ tabs, agent, server, ensureServer, settings, schedules, g
   }));
   ipc.handle('settings:set', (_e, patch) => settings.update(patch && typeof patch === 'object' ? patch : {}));
   ipc.handle('settings:reset', () => settings.reset());
+  ipc.handle('history:export', async (_e, entry) => {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
+    try {
+      const text = taskMarkdown(entry);
+      const opts = {
+        title: t('작업 기록 내보내기'),
+        defaultPath: path.join(app.getPath('documents'), taskFileName(entry.goal)),
+        filters: [{ name: 'Markdown', extensions: ['md'] }],
+      };
+      const w = getWindow();
+      const r = w ? await dialog.showSaveDialog(w, opts) : await dialog.showSaveDialog(opts);
+      if (r.canceled || !r.filePath) return null;
+      const filePath = /\.(md|markdown)$/i.test(r.filePath) ? r.filePath : r.filePath + '.md';
+      fs.writeFileSync(filePath, text, 'utf8');
+      return { path: filePath };
+    } catch {
+      return { error: t('작업 기록을 저장하지 못했습니다.') };
+    }
+  });
+
   ipc.handle('settings:pickFolder', async () => {
     const opts = { title: t('다운로드 폴더 선택'), properties: ['openDirectory', 'createDirectory'] };
     const w = getWindow();

@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld('anb', {
   reloadUi: () => ipcRenderer.send('ui:reload'), // redraws the UI (language change); the page itself may not navigate
   setSettings: (patch) => ipcRenderer.invoke('settings:set', patch),
   resetSettings: () => ipcRenderer.invoke('settings:reset'),
+  exportTask: (entry) => ipcRenderer.invoke('history:export', entry),
   pickFolder: () => ipcRenderer.invoke('settings:pickFolder'),
   openLogs: () => ipcRenderer.send('open:logs'),
   openExternal: (url) => ipcRenderer.send('open:external', url), // https only, user's default browser

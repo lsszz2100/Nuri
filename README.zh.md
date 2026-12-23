@@ -1,0 +1,12 @@
+# Nuri
+
+[English](README.md) · [한국어](README.ko.md) · **中文** · [日本語](README.ja.md)
+
+Nuri 是一款用自然语言指令自动完成电脑任务的桌面应用。
+
+- 自动操作浏览器和桌面应用，也可定时执行任务。
+- 仅支持 Windows 10 和 11。
+- 使用 Electron 和 TypeScript 开发。
+- 可使用已有的 AI CLI 订阅。
+- 在本机运行，本地服务仅监听 `127.0.0.1`。
+- 采用 MIT 许可证。

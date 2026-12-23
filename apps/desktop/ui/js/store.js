@@ -8,7 +8,8 @@
 
   function load() {
     try {
-      return JSON.parse(localStorage.getItem(KEY) || '[]');
+      const list = JSON.parse(localStorage.getItem(KEY) || '[]');
+      return Array.isArray(list) ? list : [];
     } catch {
       return [];
     }
