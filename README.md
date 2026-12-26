@@ -15,6 +15,7 @@ Tell it what you need. Nuri opens the pages, clicks, types, fills in forms, runs
 ![Platform: Windows only](https://img.shields.io/badge/platform-Windows%20only-5b3fd9)
 ![Version](https://img.shields.io/badge/version-1.0.0-5b3fd9)
 ![Languages](https://img.shields.io/badge/UI-English%20%7C%20%ED%95%9C%EA%B5%AD%EC%96%B4-5b3fd9)
+[![GitHub stars](https://img.shields.io/github/stars/lsszz2100/Nuri?style=social)](https://github.com/lsszz2100/Nuri/stargazers) [![GitHub forks](https://img.shields.io/github/forks/lsszz2100/Nuri?style=social)](https://github.com/lsszz2100/Nuri/forks)
 
 <img src="docs/screenshots/task.png" alt="Nuri running a task: the AI reads Hacker News and reports a table" width="100%" />
 
@@ -139,3 +140,7 @@ Nuri collects nothing: there is no server, analytics or telemetry. What the app 
 ## License
 
 [MIT](LICENSE). Bundled fonts are under the SIL Open Font License 1.1 (see `apps/desktop/ui/fonts`).
+
+---
+
+⭐ If Nuri saves you clicks, please **[star the repository](https://github.com/lsszz2100/Nuri/stargazers)**. Bugs and ideas are welcome in [Issues](https://github.com/lsszz2100/Nuri/issues).
