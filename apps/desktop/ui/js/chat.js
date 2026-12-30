@@ -318,13 +318,28 @@
   }
 
   function renderHistory() {
-    const list = store.load();
-    const pinned = list.filter((h) => h.pinned);
-    const recent = list.filter((h) => !h.pinned);
+    const all = store.load();
+    const query = $('historySearch').value;
+    const status = $('historyFilter').value;
+    const shown = ANB.historyFilter.filterHistory(all, { query, status });
+    const filtered = query.trim() || status !== 'all';
+    const pinned = shown.filter((h) => h.pinned);
+    const recent = shown.filter((h) => !h.pinned);
     $('pinnedLabel').hidden = !pinned.length;
     $('pinnedList').replaceChildren(...pinned.map(historyItem));
     $('historyList').replaceChildren(...recent.map(historyItem));
-    if (!recent.length) $('historyList').append(el('li', 'h-empty', pinned.length ? t('최근 작업이 없습니다') : t('아직 작업이 없습니다')));
+    if (!recent.length) {
+      const message = pinned.length ? t('최근 작업이 없습니다')
+        : filtered ? t('조건에 맞는 작업이 없습니다') : t('아직 작업이 없습니다');
+      $('historyList').append(el('li', 'h-empty', message));
+    }
+
+    const { total, week, weekDone, successRate } = ANB.historyFilter.summarizeActivity(all);
+    const summary = $('historySummary');
+    summary.hidden = !total;
+    summary.textContent = total
+      ? t('이번 주 {week}건 · 완료 {weekDone}건 · 성공률 {rate}%', { week, weekDone, rate: successRate })
+      : '';
   }
 
   /** Shows a past task's full conversation (read-only) with a "다시 실행" shortcut. */
@@ -398,6 +413,8 @@
   document.addEventListener('click', (e) => {
     if (root.classList.contains('history-open') && !e.target.closest('.sidebar')) root.classList.remove('history-open');
   });
+  $('historySearch').addEventListener('input', renderHistory);
+  $('historyFilter').addEventListener('change', renderHistory);
   for (const id of ['pinnedList', 'historyList']) $(id).addEventListener('click', () => root.classList.remove('history-open'));
 
   $('newTaskBtn').onclick = () => {

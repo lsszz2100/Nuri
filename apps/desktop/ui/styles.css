@@ -86,6 +86,19 @@ button { cursor: pointer; }
   color: var(--muted);
   font-weight: 550;
 }
+.history-tools { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+#historySearch, #historyFilter {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: calc(13px * var(--font-scale));
+}
+#historySearch { width: 100%; }
+#historySearch::placeholder { color: var(--muted); }
+#historyFilter { align-self: flex-start; padding: 4px 6px; font-size: calc(12px * var(--font-scale)); }
+.h-summary { margin: 2px 4px 0; color: var(--muted); font-size: calc(12px * var(--font-scale)); }
 .history-wrap { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
 .history { list-style: none; margin: 0; padding: 0; }
 .history li {
