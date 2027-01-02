@@ -39,7 +39,7 @@ Tell it what you need. Nuri opens the pages, clicks, types, fills in forms, runs
 | **Autopilot** | Breaks a long goal into a plan, then runs the steps across the browser, the PC and document writing (Word / Hangul / PDF). |
 | **Assistant mode** | Uses the skills, plugins and MCP connectors you installed for each AI platform. |
 | **Schedules** | Run a task once, daily, on weekdays, weekly, monthly or every N minutes. Use **Run now** anytime. Repeating tasks see the previous results, so "only new posts" works. Starts with Windows and runs from the tray. |
-| **Task history** | Full conversations are saved on your PC. Reopen a task to review it step by step or choose **Export Markdown** to save it as a `.md` file. Search tasks, filter by status, and see this week’s activity summary. |
+| **Task history** | Full conversations are saved on your PC. Reopen a task to review it step by step or choose **Export Markdown** to save it as a `.md` file. Search tasks, filter by status, and see this week’s activity summary. Back up and restore task history as JSON. |
 | **Google sign-in** | Sign in through a small Chromium window; your session is brought into the app. |
 | **English and Korean** | The whole app, its notifications and the AI's replies follow the language you choose (Settings > Appearance). |
 
@@ -131,7 +131,7 @@ packages/
 tests/                 engine unit and integration tests
 ```
 
-Run all tests with `npm test` from the repository root.
+After cloning, run `npm ci` → `npm run setup:desktop` → `npx tsc -b` → `npm test` from the repository root. The CI workflow is in `.github/workflows/ci.yml`.
 
 ## Privacy and terms
 

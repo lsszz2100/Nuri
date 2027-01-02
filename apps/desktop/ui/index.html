@@ -33,6 +33,11 @@
           <option value="unfinished">미완료</option>
         </select>
         <div id="historySummary" class="h-summary" hidden></div>
+        <div class="history-backup-row">
+          <button id="historyBackupBtn" class="link-btn" type="button" aria-label="작업 기록 백업">백업</button>
+          <button id="historyRestoreBtn" class="link-btn" type="button" aria-label="작업 기록 복원">복원</button>
+        </div>
+        <div id="historyNote" class="h-note" role="status" aria-live="polite" hidden></div>
       </div>
       <div class="history-wrap">
         <div class="section-label" id="scheduleLabel" hidden>예약됨</div>
@@ -295,6 +300,7 @@
   <script src="js/dom.js"></script>
   <script src="js/store.js"></script>
   <script src="js/history-filter.js"></script>
+  <script src="js/history-backup.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/browser.js"></script>
   <script src="js/chat.js"></script>

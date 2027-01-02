@@ -86,6 +86,9 @@ button { cursor: pointer; }
   color: var(--muted);
   font-weight: 550;
 }
+.history-backup-row { display: flex; gap: 12px; }
+.history-backup-row .link-btn { font-size: 12px; padding: 2px 0; }
+.h-note { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .history-tools { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 #historySearch, #historyFilter {
   background: var(--surface-2);

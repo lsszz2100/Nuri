@@ -15,13 +15,15 @@
     }
   }
 
-  function save(list) {
+  function save(list, restoring = false) {
     // Pinned tasks are never trimmed; unpinned history keeps the latest MAX_UNPINNED.
     const pinned = list.filter((h) => h.pinned);
     const rest = list.filter((h) => !h.pinned).slice(0, maxUnpinned());
     try {
       localStorage.setItem(KEY, JSON.stringify([...pinned, ...rest]));
-    } catch {
+      if (restoring) return new Set([...pinned, ...rest]);
+    } catch (error) {
+      if (restoring) throw error;
       // Quota exceeded: drop the oldest transcripts and retry once.
       for (const h of rest.slice(10)) delete h.log;
       try {
@@ -68,5 +70,9 @@
     save(load().filter((h) => h.pinned));
   }
 
-  ANB.store = { load, get, add, update, remove, appendLog, clearUnpinned };
+  function replaceAll(list) {
+    if (Array.isArray(list)) return save(list, true);
+  }
+
+  ANB.store = { load, replaceAll, get, add, update, remove, appendLog, clearUnpinned };
 })();

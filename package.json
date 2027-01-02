@@ -9,6 +9,8 @@
     "packages/*"
   ],
   "scripts": {
+    "setup:desktop": "npm --prefix apps/desktop ci --omit=dev --ignore-scripts",
+    "ci": "npm run setup:desktop && npm run build && npm test",
     "build": "tsc -b",
     "test": "node --test tests/unit/*.test.js tests/integration/*.test.js apps/desktop/test/*.test.js",
     "test:node": "node --test tests/**/*.test.mjs tests/**/*.test.js",

@@ -15,6 +15,7 @@ const OPENABLE = /\.(xlsx|csv|docx|hwp|hwpx|pdf|md|txt|json|html?)$/i;
 
 /** The user's own folders that save_file/copy_file may write to: Desktop, Documents, Downloads, ... */
 function defaultUserDirs() {
+  if (!process.versions.electron) return [];
   try {
     const { app } = require('electron');
     return ['desktop', 'documents', 'downloads', 'pictures', 'videos'].map((n) => app.getPath(n));

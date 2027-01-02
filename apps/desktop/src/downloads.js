@@ -4,7 +4,6 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { app } = require('electron');
 const { log } = require('./logger');
 
 class Downloads {
@@ -16,7 +15,7 @@ class Downloads {
 
   attach(ses) {
     ses.on('will-download', (_e, item) => {
-      const dir = this.targetDir || this.settings?.get('automation.downloadDir') || app.getPath('downloads');
+      const dir = this.folder();
       fs.mkdirSync(dir, { recursive: true });
       const file = uniquePath(dir, sanitize(item.getFilename() || 'download'));
       item.setSavePath(file);
@@ -32,7 +31,7 @@ class Downloads {
   }
 
   folder() {
-    return this.targetDir || this.settings?.get('automation.downloadDir') || app.getPath('downloads');
+    return this.targetDir || this.settings?.get('automation.downloadDir') || require('electron').app.getPath('downloads');
   }
 
   // Real-Chrome engine: Chrome saves into a staging folder under a GUID name ("allowAndName");

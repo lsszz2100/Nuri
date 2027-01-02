@@ -1,6 +1,5 @@
 // Embedded Chromium tabs (one WebContentsView per tab) inside the main window.
 const { EventEmitter } = require('node:events');
-const { WebContentsView, session, shell } = require('electron');
 const { HOME_URL, PARTITION, chromeUserAgent } = require('./config');
 const { heavyTabs } = require('./tab-memory');
 const { t, getLang } = require('./i18n');
@@ -31,7 +30,7 @@ function hardenSession(ses) {
 }
 
 class TabManager extends EventEmitter {
-  constructor(win, { onShortcut, settings } = {}) {
+  constructor(win, { onShortcut, settings, session = require('electron').session } = {}) {
     super();
     this.settings = settings; // home page and search engine (설정 > 일반)
     this.win = win;
@@ -161,6 +160,7 @@ class TabManager extends EventEmitter {
 
   create(url, activate = true) {
     url = url || this.settings?.get('general.homeUrl') || HOME_URL;
+    const { WebContentsView, shell } = require('electron');
     const view = new WebContentsView({
       // backgroundThrottling off: pages keep rendering while ANB is minimized or covered, so the
       // agent's screenshots and timers don't stall (a stalled page made page.screenshot time out).

@@ -23,7 +23,7 @@
     $('emptyState')?.remove();
     switch (item.t) {
       case 'user':
-        messages.append(el('div', 'msg-user', item.files?.length ? `${item.text}\n${t('첨부')}: ${item.files.join(', ')}` : item.text));
+        messages.append(el('div', 'msg-user', Array.isArray(item.files) && item.files.length ? `${item.text}\n${t('첨부')}: ${item.files.join(', ')}` : item.text));
         break;
       case 'step': {
         const row = el('div', 'step');
@@ -68,7 +68,8 @@
     const card = el('div', 'card plan');
     card.append(el('div', 'card-title', t('계획 · {title}', { title: item.title })));
     const list = el('ol', 'plan-steps');
-    for (const s of item.steps || []) {
+    for (const s of Array.isArray(item.steps) ? item.steps : []) {
+      if (!s || typeof s !== 'object') continue;
       const li = el('li', 'plan-step');
       const head = el('div', 'plan-head');
       head.append(el('span', 'plan-tool', TOOL_NAMES[s.tool] || s.tool), el('span', 'plan-title', s.title), el('span', 'plan-status', t('대기 중')));
@@ -94,7 +95,8 @@
   /** Output files with "열기" buttons (the main process only opens workspace paths). */
   function fileList(files, dir) {
     const box = el('div', 'files');
-    for (const f of files) {
+    for (const f of Array.isArray(files) ? files : []) {
+      if (!f || typeof f.path !== 'string') continue;
       const row = el('div', 'file-row');
       const open = el('button', 'btn-ghost', t('열기'));
       open.onclick = () => api.openPath(f.path);
@@ -351,7 +353,7 @@
     state.replay = true;
     clear();
     const head = el('div', 'replay-head');
-    const when = new Date(h.time || h.id).toLocaleString(locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const when = new Date(h.time ?? h.id).toLocaleString(locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     const sched = h.scheduled ? ` · ${t('예약 실행')}${typeof h.scheduled === 'string' ? ` (${h.scheduled})` : ''}` : '';
     head.append(el('span', null, `${when} · ${MODEL_NAMES[h.provider] || ''} · ${MODE_NAMES[h.mode] || t('브라우저 자동화')}${sched}`));
     const rerun = el('button', 'link-btn', t('다시 실행'));
@@ -413,6 +415,51 @@
   document.addEventListener('click', (e) => {
     if (root.classList.contains('history-open') && !e.target.closest('.sidebar')) root.classList.remove('history-open');
   });
+  function showHistoryNote(text) {
+    const note = $('historyNote');
+    note.textContent = text || '';
+    note.hidden = !text;
+  }
+
+  function historyAction(button, action) {
+    button.addEventListener('click', async () => {
+      if (state.running || button.disabled) return;
+      button.disabled = true;
+      showHistoryNote('');
+      try {
+        await action();
+      } catch (e) {
+        showHistoryNote(String(e?.message || e));
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  historyAction($('historyBackupBtn'), async () => {
+    const r = await api.exportHistoryBackup(store.load());
+    if (r?.path) showHistoryNote(t('작업 기록 {count}건을 백업했습니다: {path}', { count: r.count, path: r.path }));
+    else if (r?.error) showHistoryNote(r.error);
+  });
+
+  historyAction($('historyRestoreBtn'), async () => {
+    const r = await api.importHistoryBackup();
+    if (state.running) return;
+    if (Array.isArray(r?.entries)) {
+      const merged = ANB.historyBackup.mergeHistory(store.load(), r.entries);
+      const saved = store.replaceAll(merged.list);
+      renderHistory();
+      const added = merged.list.slice(merged.list.length - merged.added).filter((h) => saved.has(h)).length;
+      if (added < merged.added) {
+        showHistoryNote(t('작업 기록 {added}건을 가져왔습니다. 보관 개수 제한으로 {omitted}건, 중복으로 {skipped}건을 건너뛰었습니다.', {
+          added, omitted: merged.added - added, skipped: merged.skipped,
+        }));
+        return;
+      }
+      showHistoryNote(t('작업 기록 {added}건을 가져왔습니다. (중복 {skipped}건은 건너뜀)', { added: merged.added, skipped: merged.skipped }));
+    } else if (r?.error) showHistoryNote(r.error);
+  });
+
   $('historySearch').addEventListener('input', renderHistory);
   $('historyFilter').addEventListener('change', renderHistory);
   for (const id of ['pinnedList', 'historyList']) $(id).addEventListener('click', () => root.classList.remove('history-open'));

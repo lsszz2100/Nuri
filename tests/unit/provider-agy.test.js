@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { AntigravityProvider } from '../../packages/anb-provider-agy/dist/antigravityProvider.js';
@@ -5,7 +6,9 @@ import { AntigravityProvider } from '../../packages/anb-provider-agy/dist/antigr
 describe('AntigravityProvider', () => {
   const provider = new AntigravityProvider();
 
-  it('detects official agy CLI and available Gemini models', async () => {
+  it('detects official agy CLI and available Gemini models', async (t) => {
+    const lookup = process.platform === 'win32' ? 'where.exe' : 'which';
+    if (spawnSync(lookup, ['agy']).status === 1) return t.skip('agy CLI is not installed');
     const health = await provider.detect();
     assert.strictEqual(health.status, 'ready');
     assert.strictEqual(health.subscriptionOnly, true);

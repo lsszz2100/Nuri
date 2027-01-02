@@ -1,5 +1,6 @@
 // IPC between the UI renderer (ui/) and the main process. Inputs are validated because the
 // renderer is the only trusted caller, but defensive checks keep mistakes from reaching the agent.
+const backup = require('../ui/js/history-backup.js');
 const fs = require('node:fs');
 const { taskMarkdown, taskFileName } = require('./task-markdown');
 const path = require('node:path');
@@ -64,6 +65,52 @@ function registerIpc({ tabs, agent, server, ensureServer, settings, schedules, g
   }));
   ipc.handle('settings:set', (_e, patch) => settings.update(patch && typeof patch === 'object' ? patch : {}));
   ipc.handle('settings:reset', () => settings.reset());
+  const jsonFilters = [{ name: 'JSON', extensions: ['json'] }];
+  const withBackupError = (error, action) => async (...args) => {
+    try {
+      return await action(...args);
+    } catch {
+      return { error: error() };
+    }
+  };
+
+  const exportError = () => t('작업 기록을 백업하지 못했습니다.');
+  ipc.handle('history:export-backup', withBackupError(exportError, async (_e, entries) => {
+    if (!Array.isArray(entries)) return { error: exportError() };
+    const text = backup.serializeBackup(entries);
+    if (Buffer.byteLength(text) > backup.MAX_FILE_BYTES) return { error: t('백업 파일이 너무 큽니다.') };
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
+    const opts = {
+      title: t('작업 기록 백업'),
+      defaultPath: path.join(app.getPath('documents'), 'Nuri-history-' + stamp + '.json'),
+      filters: jsonFilters,
+    };
+    const w = getWindow();
+    const r = w ? await dialog.showSaveDialog(w, opts) : await dialog.showSaveDialog(opts);
+    if (r.canceled || !r.filePath) return null;
+    const filePath = /\.json$/i.test(r.filePath) ? r.filePath : r.filePath + '.json';
+    fs.writeFileSync(filePath, text, 'utf8');
+    return { path: filePath, count: JSON.parse(text).count };
+  }));
+
+  ipc.handle('history:import-backup', withBackupError(() => t('작업 기록을 복원하지 못했습니다.'), async () => {
+    const opts = { title: t('작업 기록 복원'), properties: ['openFile'], filters: jsonFilters };
+    const w = getWindow();
+    const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);
+    const filePath = r.filePaths?.[0];
+    if (r.canceled || !filePath) return null;
+    const tooLarge = { error: t('백업 파일이 너무 큽니다.') };
+    if (fs.statSync(filePath).size > backup.MAX_FILE_BYTES) return tooLarge;
+    const result = backup.parseBackup(fs.readFileSync(filePath, 'utf8'));
+    if (result.ok) {
+      const { entries, exportedAt, count } = result;
+      return { entries, exportedAt, count };
+    }
+    if (result.error === 'too-large') return tooLarge;
+    if (result.error === 'unsupported-version') return { error: t('지원하지 않는 백업 버전입니다.') };
+    return { error: t('Nuri 작업 기록 백업 파일이 아닙니다.') };
+  }));
+
   ipc.handle('history:export', async (_e, entry) => {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
     try {

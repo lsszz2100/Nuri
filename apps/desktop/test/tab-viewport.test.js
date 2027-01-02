@@ -1,17 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const Module = require('node:module');
-
-// src/tabs.js only needs the runtime's session at construction: give it a stub to load in plain Node.
-const load = Module._load;
 const ses = { setUserAgent() {}, setPermissionRequestHandler() {}, setPermissionCheckHandler() {} };
-Module._load = (req, ...rest) => (req === 'electron' ? { WebContentsView: function () {}, session: { fromPartition: () => ses }, shell: {} } : load(req, ...rest));
 const { TabManager } = require('../src/tabs');
-Module._load = load;
 
 function setup() {
   const win = { minimized: false, visible: true, on() {}, isMinimized() { return this.minimized; }, isVisible() { return this.visible; } };
-  const m = new TabManager(win);
+  const m = new TabManager(win, { session: { fromPartition: () => ses } });
   m.bounds = { x: 0, y: 0, width: 800, height: 600 };
   const tab = (id) => {
     const calls = [];
